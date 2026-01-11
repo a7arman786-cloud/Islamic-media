@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ummah Player - Pro Full</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Noto+Nastaliq+Urdu&family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #000; --neon-green: #00ffa3; --neon-blue: #00f2fe; --glass: rgba(255, 255, 255, 0.08); }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg); color: #fff; margin: 0; overflow-x: hidden; }
+
+        /* LOADING SPINNER */
+        #loader { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 20000; align-items: center; justify-content: center; flex-direction: column; backdrop-filter: blur(5px); }
+        .spinner { width: 45px; height: 45px; border: 4px solid #111; border-top: 4px solid var(--neon-green); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        header { padding: 12px 15px; background: rgba(0,0,0,0.95); border-bottom: 1px solid var(--neon-green); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .arabic-logo { font-family: 'Amiri', serif; font-size: 24px; color: var(--neon-green); line-height: 1; }
+        .logo { font-size: 11px; font-weight: 700; color: #777; letter-spacing: 1px; text-transform: uppercase; }
+        
+        .header-btns { display: flex; gap: 8px; }
+        .nav-btn { padding: 7px 12px; border-radius: 8px; font-size: 10px; font-weight: 700; text-decoration: none; color: #fff; cursor: pointer; border: none; }
+        .btn-tg { background: #0088cc; }
+        .btn-update { background: #222; border: 1px solid var(--neon-green); color: var(--neon-green); box-shadow: 0 0 5px rgba(0, 255, 163, 0.2); }
+
+        .search-container { padding: 15px; }
+        #searchInput { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #222; background: var(--glass); color: #fff; outline: none; box-sizing: border-box; }
+
+        .section-label { padding: 10px 15px; font-size: 12px; font-weight: 700; color: var(--neon-green); text-transform: uppercase; display: flex; align-items: center; gap: 5px; }
+        .section-label span { width: 8px; height: 8px; background: var(--neon-green); border-radius: 50%; box-shadow: 0 0 8px var(--neon-green); }
+
+        .tabs { display: flex; gap: 10px; padding: 10px 15px; overflow-x: auto; scrollbar-width: none; }
+        .tabs::-webkit-scrollbar { display: none; }
+        .tab-btn { padding: 8px 20px; border-radius: 25px; background: var(--glass); color: #888; white-space: nowrap; font-size: 12px; cursor: pointer; border: none; }
+        .tab-btn.active { background: var(--neon-green); color: #000; font-weight: 700; }
+
+        .container { padding: 10px; padding-bottom: 20px; }
+        .video-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+        .pinned-box { border: 2.2px solid var(--neon-green) !important; box-shadow: 0 0 15px rgba(0, 255, 163, 0.2); }
+
+        .v-card { background: #0a0a0a; border-radius: 15px; overflow: hidden; border: 1px solid #1a1a1a; cursor: pointer; position: relative; }
+        .thumb-box { width: 100%; aspect-ratio: 16/9; position: relative; background: #111; }
+        .thumb-box img { width: 100%; height: 100%; object-fit: cover; }
+        .play-btn { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 50px; height: 50px; background: rgba(0, 255, 163, 0.9); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #000; font-size: 20px; }
+
+        .v-info { padding: 15px; display: flex; justify-content: space-between; align-items: center; }
+        .v-title { font-size: 14px; font-weight: 500; margin: 0; flex: 1; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .share-btn { background: transparent; color: var(--neon-blue); border: 1px solid var(--neon-blue); padding: 5px 12px; border-radius: 6px; font-size: 11px; font-weight: bold; cursor: pointer; }
+        .feat-badge { position: absolute; top: 12px; left: 12px; background: var(--neon-green); color: #000; font-size: 9px; font-weight: 800; padding: 3px 8px; border-radius: 4px; z-index: 10; text-transform: uppercase; }
+
+        /* MODALS */
+        .video-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; display: none; flex-direction: column; z-index: 9999; }
+        .close-bar { padding: 15px; display: flex; justify-content: space-between; align-items: center; background: #111; border-bottom: 1px solid #222; }
+        .modal-player-container { flex: 1; display: flex; align-items: center; justify-content: center; background: #000; width: 100%; }
+        iframe, video { width: 100%; aspect-ratio: 16/9; border: none; }
+
+        .join-overlay { position: fixed; inset: 0; background: #000; z-index: 15000; display: none; flex-direction: column; overflow-y: auto; }
+        .join-content { padding: 20px; max-width: 500px; margin: auto; width: 100%; box-sizing: border-box; }
+        .rules-card { background: #111; border-radius: 20px; padding: 25px; border: 1px solid #222; margin-top: 20px; }
+        .rule-item { margin-bottom: 20px; border-left: 3px solid var(--neon-green); padding-left: 15px; text-align: left; }
+        .rule-item h3 { font-size: 16px; margin: 0; color: var(--neon-green); }
+        .rule-item p { font-size: 13px; color: #aaa; margin: 5px 0; line-height: 1.5; }
+        .join-btn-final { display: block; background: var(--neon-green); color: #000; text-decoration: none; padding: 18px; border-radius: 12px; font-weight: 800; font-size: 18px; margin: 30px auto; text-align: center; }
+        .rtl { direction: rtl; text-align: right; font-family: 'Noto Nastaliq Urdu', serif; }
+        .rtl .rule-item { border-left: none; border-right: 3px solid var(--neon-green); padding-right: 15px; }
+
+        @media (min-width: 600px) { .video-grid { grid-template-columns: 1fr 1fr; } }
+    </style>
+</head>
+<body>
+
+<div id="loader"><div class="spinner"></div></div>
+
+<header>
+    <div class="header-left">
+        <span class="arabic-logo">أمة بلير</span>
+        <div class="logo">Ummah Player</div>
+    </div>
+    <div class="header-btns">
+        <button onclick="startJoinProcess()" class="nav-btn btn-tg">Upload Video</button>
+        <button onclick="checkUpdate()" class="nav-btn btn-update">Check Update</button>
+    </div>
+</header>
+
+<div class="search-container">
+    <input type="text" id="searchInput" placeholder="Search Quran, Naat, News..." oninput="searchVideos()">
+</div>
+
+<div class="tabs">
+    <button class="tab-btn active" onclick="setCat('All', this)">All</button>
+    <button class="tab-btn" onclick="setCat('Quran', this)">Quran</button>
+    <button class="tab-btn" onclick="setCat('Naat', this)">Naat</button>
+    <button class="tab-btn" onclick="setCat('Nasheed', this)">Nasheed</button>
+    <button class="tab-btn" onclick="setCat('Bayan', this)">Bayan</button>
+    <button class="tab-btn" onclick="setCat('News', this)">News</button>
+</div>
+
+<div id="featHead" class="section-label" style="display:none;"><span></span> Pinned Video</div>
+<div class="container" id="featCont" style="display:none;">
+    <div id="pinnedGrid" class="video-grid"></div>
+</div>
+
+<div class="section-label"><span></span> Recent Videos</div>
+<div class="container">
+    <div id="videoGrid" class="video-grid"></div>
+</div>
+
+<div id="videoModal" class="video-modal">
+    <div class="close-bar">
+        <span id="modalTitle" style="font-size:13px; color:#aaa; overflow:hidden; white-space:nowrap; max-width:60%;">Loading...</span>
+        <button onclick="closePlayer()" style="background:var(--neon-green); border:none; padding:6px 16px; border-radius:6px; font-weight:800;">CLOSE ×</button>
+    </div>
+    <div class="modal-player-container" id="playerBox"></div>
+</div>
+
+<div id="joinModal" class="join-overlay">
+    <div class="join-content">
+        <div id="m-lang">
+            <button onclick="closeJoin()" style="background:none; border:none; color:var(--neon-green);">← Close</button>
+            <div style="text-align:center; margin-top:40px;">
+                <div class="arabic-logo" style="font-size:45px;">أهلاً بك</div>
+                <h1 style="font-size:22px;">Select Language</h1>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-top:30px;">
+                <div style="background:#111; padding:20px; border-radius:12px; text-align:center; cursor:pointer; border:1px solid #222;" onclick="showMRules('urdu')">اردو</div>
+                <div style="background:#111; padding:20px; border-radius:12px; text-align:center; cursor:pointer; border:1px solid #222;" onclick="showMRules('hindi')">हिन्दी</div>
+                <div style="background:#111; padding:20px; border-radius:12px; text-align:center; cursor:pointer; border:1px solid #222;" onclick="showMRules('roman')">Roman Hindi</div>
+                <div style="background:#111; padding:20px; border-radius:12px; text-align:center; cursor:pointer; border:1px solid #222;" onclick="showMRules('english')">English</div>
+            </div>
+        </div>
+        <div id="m-rules" style="display:none;">
+            <button onclick="backToLang()" style="background:none; border:none; color:var(--neon-green);">← Back</button>
+            <div style="text-align:center; margin-top:20px;">
+                <h2 id="m-title" style="color:var(--neon-green);">Rules</h2>
+            </div>
+            <div id="m-rules-content" class="rules-card"></div>
+            <a href="#" id="m-btn" class="join-btn-final" target="_blank">JOIN PROGRAM</a>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, onSnapshot, query, orderBy, getDoc, doc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyB30-TGOTjq78jmnBbHK8c7Aaq4i0F5hoE",
+        authDomain: "media-39aa6.firebaseapp.com",
+        projectId: "media-39aa6",
+        storageBucket: "media-39aa6.firebasestorage.app",
+        messagingSenderId: "169143040828",
+        appId: "1:169143040828:web:08803c99cfe46442c8fc39"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    let masterData = [];
+    let currentCat = 'All';
+    let searchQuery = '';
+    let rulesData = null;
+
+    // SYNC VIDEOS
+    onSnapshot(query(collection(db, "videos"), orderBy("timestamp", "desc")), (snap) => {
+        masterData = [];
+        snap.forEach(d => masterData.push(d.data()));
+        renderUI();
+    });
+
+    function renderUI() {
+        const pGrid = document.getElementById('pinnedGrid');
+        const vGrid = document.getElementById('videoGrid');
+        pGrid.innerHTML = ""; vGrid.innerHTML = "";
+        
+        let filtered = masterData.filter(v => {
+            const matchesCat = currentCat === 'All' || v.category === currentCat;
+            return matchesCat && v.title.toLowerCase().includes(searchQuery);
+        });
+
+        const pinned = filtered.filter(v => v.isPinned);
+        const regular = filtered.filter(v => !v.isPinned);
+
+        if(pinned.length > 0) {
+            document.getElementById('featHead').style.display = 'flex';
+            document.getElementById('featCont').style.display = 'block';
+            pinned.forEach(v => pGrid.innerHTML += createCard(v, true));
+        } else {
+            document.getElementById('featHead').style.display = 'none';
+            document.getElementById('featCont').style.display = 'none';
+        }
+        regular.forEach(v => vGrid.innerHTML += createCard(v, false));
+    }
+
+    function createCard(v, isPinned) {
+        const thumb = v.type === 'youtube' ? `https://img.youtube.com/vi/${v.ytId}/mqdefault.jpg` : 'https://via.placeholder.com/400x225/111/00ffa3?text=Video';
+        return `
+        <div class="v-card ${isPinned ? 'pinned-box' : ''}" onclick="openPlayer('${v.ytId}', '${v.title.replace(/'/g, "\\'")}', '${v.type}')">
+            ${isPinned ? '<div class="feat-badge">Pinned</div>' : ''}
+            <div class="thumb-box"><img src="${thumb}"><div class="play-btn">▶</div></div>
+            <div class="v-info"><p class="v-title">${v.title}</p><button class="share-btn" onclick="event.stopPropagation(); shareVideo('${v.ytId}', '${v.title.replace(/'/g, "\\'")}', '${v.type}')">Share</button></div>
+        </div>`;
+    }
+
+    window.setCat = (cat, btn) => {
+        currentCat = cat;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderUI();
+    };
+
+    window.searchVideos = () => { searchQuery = document.getElementById('searchInput').value.toLowerCase(); renderUI(); };
+
+    window.openPlayer = (id, title, type) => {
+        const box = document.getElementById('playerBox');
+        document.getElementById('modalTitle').innerText = title;
+        box.innerHTML = type === 'youtube' ? `<iframe src="https://www.youtube.com/embed/${id}?autoplay=1" allow="autoplay; fullscreen" allowfullscreen></iframe>` : `<video src="${id}" controls autoplay playsinline></video>`;
+        document.getElementById('videoModal').style.display = 'flex';
+    };
+
+    window.closePlayer = () => { document.getElementById('playerBox').innerHTML = ''; document.getElementById('videoModal').style.display = 'none'; };
+
+    window.shareVideo = (id, title, type) => {
+        const link = (type === 'youtube') ? `https://youtu.be/${id}` : id;
+        if(navigator.share) navigator.share({ title: 'Ummah Player', text: title, url: link });
+    };
+
+    // SYNC SETTINGS FROM ADMIN
+    async function fetchLiveRules() {
+        const snap = await getDoc(doc(db, "app_settings", "rules_data"));
+        if(snap.exists()) rulesData = snap.data();
+    }
+
+    window.startJoinProcess = () => {
+        document.getElementById('loader').style.display = 'flex';
+        fetchLiveRules().then(() => {
+            document.getElementById('loader').style.display = 'none';
+            document.getElementById('joinModal').style.display = 'flex';
+        });
+    };
+
+    window.closeJoin = () => { document.getElementById('joinModal').style.display = 'none'; backToLang(); };
+    window.backToLang = () => { document.getElementById('m-lang').style.display = 'block'; document.getElementById('m-rules').style.display = 'none'; };
+    
+    window.showMRules = (l) => {
+        if(!rulesData || !rulesData[l]) return alert("Loading Settings...");
+        const d = rulesData[l];
+        document.getElementById('m-lang').style.display = 'none';
+        document.getElementById('m-rules').style.display = 'block';
+        document.getElementById('m-title').innerText = d.title || "Rules";
+        
+        // ADMIN CONTROLLED BUTTON
+        const btn = document.getElementById('m-btn');
+        btn.innerText = d.btn_text || "JOIN PROGRAM";
+        btn.href = d.btn_link || "#";
+        
+        const box = document.getElementById('m-rules-content');
+        if(d.isRtl) box.classList.add('rtl'); else box.classList.remove('rtl');
+        box.innerHTML = d.rules.map(r => r.h ? `<div class="rule-item"><h3>${r.h}</h3><p>${r.p}</p></div>` : '').join('');
+    };
+
+    window.checkUpdate = async () => {
+        const snap = await getDoc(doc(db, "app_settings", "update_info"));
+        if(snap.exists()) {
+            const data = snap.data();
+            if(data.status === 'update-available') {
+                if(confirm("New Update Version " + data.version + " Available! Download now?")) {
+                    window.open(data.link, '_blank');
+                }
+            } else {
+                alert("App is Up to Date!");
+            }
+        }
+    };
+</script>
+</body>
+</html>
